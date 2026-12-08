@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#116149"><meta name="description" content="MediStock medical store stock and sales manager">
+<link rel="manifest" href="manifest.webmanifest"><title>MediStock</title>
+<style>
+:root{--green:#116149;--green2:#e8f4ef;--ink:#172923;--muted:#66766f;--line:#e1e9e5;--bg:#f5f8f6;--red:#b42318;--amber:#9a6700}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--green);color:white;padding:17px 16px 14px;position:sticky;top:0;z-index:5;box-shadow:0 2px 9px #0002}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1100px;margin:auto}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px}.logo{background:#ffffff20;border-radius:12px;padding:8px;font-size:21px}
+header small{display:block;color:#d6eee5;font-size:12px;font-weight:400}
+main{max-width:1100px;margin:auto;padding:16px 14px 90px}
+nav{display:flex;gap:7px;overflow:auto;padding:12px 0;max-width:1100px;margin:auto}
+nav button{white-space:nowrap;border:1px solid #ffffff55;background:#ffffff12;color:white;border-radius:20px;padding:8px 13px;font-weight:650}
+nav button.active{background:white;color:var(--green)}
+h1{font-size:23px;margin:8px 0 4px}h2{font-size:18px;margin:0 0 12px}p.sub{color:var(--muted);margin:0 0 15px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:14px 0}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 2px 7px #163b2a08}
+.metric .label{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:25px;margin-top:5px}.metric .hint{font-size:11px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.btn{border:0;background:var(--green);color:white;border-radius:10px;padding:10px 14px;font-weight:700;cursor:pointer}
+.btn.secondary{background:var(--green2);color:var(--green)}.btn.danger{background:#fff0ef;color:var(--red)}.btn.small{padding:7px 10px;font-size:12px}
+input,select{width:100%;padding:11px;border:1px solid #d5e0da;border-radius:10px;background:white;color:var(--ink);font:inherit;min-width:0}
+label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:0 0 5px}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.field.full{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:white}
+table{width:100%;border-collapse:collapse;min-width:650px;font-size:13px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{background:#f0f6f2;color:#41584d;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+.pill{display:inline-block;padding:4px 8px;border-radius:30px;font-size:11px;font-weight:750;background:var(--green2);color:var(--green)}
+.pill.low{background:#fff5d8;color:var(--amber)}.pill.out,.pill.exp{background:#ffeded;color:var(--red)}
+.hidden{display:none!important}.section{display:none}.section.active{display:block}
+.notice{padding:11px 13px;border-radius:11px;background:#fff7df;color:#775600;font-size:13px;margin:12px 0}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.search{max-width:320px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+.modalback{position:fixed;inset:0;background:#0007;z-index:10;display:none;align-items:flex-end;justify-content:center}
+.modalback.show{display:flex}.modal{background:white;width:min(100%,650px);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#173d30;color:white;padding:11px 16px;border-radius:30px;z-index:20;display:none;max-width:90%;font-size:13px}
+[dir=rtl] body,[dir=rtl] input,[dir=rtl] select{font-family:Tahoma,Arial,sans-serif}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric strong{font-size:22px}.formgrid{grid-template-columns:1fr}main{padding:12px 11px 80px}.card,.panel{padding:12px}}
+@media print{@page{size:58mm auto;margin:2mm}body{width:54mm!important;margin:0!important;padding:0!important}body *{visibility:hidden!important}#printBill,#printBill *{visibility:visible!important}#printBill{position:absolute;left:0;top:0;width:54mm!important;max-width:54mm!important;padding:0!important;box-sizing:border-box}.modalback{display:block!important;position:static;background:white}.modal{box-shadow:none;border-radius:0;max-height:none;padding:0}.modalhead,.actions{display:none!important}}
+</style></head>
+<body>
+<header><div class="top"><div class="brand"><span class="logo">✚</span><span>MediStock<small id="tagline">Medical Store Manager</small></span></div><button class="btn secondary small" id="langBtn">اردو</button></div>
+<nav id="nav">
+<button class="active" data-tab="dashboard" data-en="Dashboard" data-ur="ڈیش بورڈ">Dashboard</button>
+<button data-tab="stock" data-en="Medicine Stock" data-ur="ادویات کا اسٹاک">Medicine Stock</button>
+<button data-tab="sales" data-en="Sales" data-ur="فروخت">Sales</button>
+<button data-tab="reports" data-en="Reports" data-ur="رپورٹس">Reports</button>
+<button data-tab="settings" data-en="Settings" data-ur="ترتیبات">Settings</button>
+<button data-tab="about" data-en="About" data-ur="تعارف">About</button>
+</nav></div></header>
+<main>
+<section id="dashboard" class="section active">
+<h1 data-en="Dashboard" data-ur="ڈیش بورڈ">Dashboard</h1><p class="sub" data-en="Your store at a glance" data-ur="آپ کی دکان کی ایک نظر میں صورتحال">Your store at a glance</p>
+<div class="grid">
+<div class="card metric"><span class="label" data-en="Medicines" data-ur="ادویات">Medicines</span><strong id="mCount">0</strong><span class="hint" data-en="Stock records" data-ur="اسٹاک ریکارڈ">Stock records</span></div>
+<div class="card metric"><span class="label" data-en="Available units" data-ur="موجودہ تعداد">Available units</span><strong id="units">0</strong><span class="hint" data-en="All medicines" data-ur="تمام ادویات">All medicines</span></div>
+<div class="card metric"><span class="label" data-en="Low stock" data-ur="کم اسٹاک">Low stock</span><strong id="lowCount">0</strong><span class="hint" data-en="Need reordering" data-ur="دوبارہ منگوانی ہیں">Need reordering</span></div>
+<div class="card metric"><span class="label" data-en="Today's sales" data-ur="آج کی فروخت">Today's sales</span><strong id="todaySales">Rs 0</strong><span class="hint" data-en="Sales total" data-ur="کل فروخت">Sales total</span></div>
+</div>
+<div class="panel"><div class="row between"><h2 data-en="Important alerts" data-ur="اہم الرٹس">Important alerts</h2><button class="btn secondary small" onclick="showTab('stock')" data-en="View stock" data-ur="اسٹاک دیکھیں">View stock</button></div><div id="alerts" class="empty">No alerts</div></div>
+<div class="actions"><button class="btn" onclick="openMedicine()" data-en="+ Add medicine" data-ur="+ دوا شامل کریں">+ Add medicine</button><button class="btn secondary" onclick="openSale()" data-en="+ Record sale" data-ur="+ فروخت درج کریں">+ Record sale</button></div>
+</section>
+<section id="stock" class="section">
+<div class="row between"><div><h1 data-en="Medicine Stock" data-ur="ادویات کا اسٹاک">Medicine Stock</h1><p class="sub" data-en="Track quantities, batches and expiry dates" data-ur="تعداد، بیچ اور ایکسپائری تاریخ دیکھیں">Track quantities, batches and expiry dates</p></div><button class="btn" onclick="openMedicine()" data-en="+ Add" data-ur="+ شامل کریں">+ Add</button></div>
+<div class="row between" style="margin:12px 0"><input class="search" id="stockSearch" placeholder="Search medicine / دوا تلاش کریں"><span class="sub" id="stockCount"></span></div>
+<div class="tablewrap"><table><thead><tr><th data-en="Medicine" data-ur="دوا">Medicine</th><th data-en="Batch" data-ur="بیچ">Batch</th><th data-en="Expiry" data-ur="ایکسپائری">Expiry</th><th data-en="Available" data-ur="موجود">Available</th><th data-en="Reorder at" data-ur="کم از کم">Reorder at</th><th data-en="Status" data-ur="حالت">Status</th><th></th></tr></thead><tbody id="stockRows"></tbody></table></div>
+</section>
+<section id="sales" class="section">
+<div class="row between"><div><h1 data-en="Sales" data-ur="فروخت">Sales</h1><p class="sub" data-en="Record each medicine sale" data-ur="ہر فروخت درج کریں">Record each medicine sale</p></div><button class="btn" onclick="openSale()" data-en="+ New sale" data-ur="+ نئی فروخت">+ New sale</button></div>
+<div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="card metric"><span class="label" data-en="Today's sales" data-ur="آج کی فروخت">Today's sales</span><strong id="salesToday">Rs 0</strong></div><div class="card metric"><span class="label" data-en="This month" data-ur="اس ماہ">This month</span><strong id="salesMonth">Rs 0</strong></div></div>
+<div class="tablewrap"><table><thead><tr><th data-en="Date" data-ur="تاریخ">Date</th><th data-en="Medicine" data-ur="دوا">Medicine</th><th data-en="Qty" data-ur="تعداد">Qty</th><th data-en="Unit price" data-ur="فی قیمت">Unit price</th><th data-en="Total" data-ur="کل">Total</th><th></th></tr></thead><tbody id="salesRows"></tbody></table></div>
+</section>
+<section id="reports" class="section">
+<h1 data-en="Reports" data-ur="رپورٹس">Reports</h1><p class="sub" data-en="Sales and inventory summary" data-ur="فروخت اور اسٹاک کا خلاصہ">Sales and inventory summary</p>
+<div class="panel"><h2 data-en="Sales summary" data-ur="فروخت کا خلاصہ">Sales summary</h2><p id="reportSummary"></p><button class="btn secondary" onclick="exportCSV()" data-en="Export sales CSV" data-ur="فروخت CSV ڈاؤن لوڈ کریں">Export sales CSV</button></div>
+<div class="panel" style="margin-top:12px"><h2 data-en="Inventory value" data-ur="اسٹاک کی مالیت">Inventory value</h2><p id="inventoryValue">Rs 0</p><small class="sub" data-en="Based on purchase cost entered for each batch." data-ur="ہر بیچ کی درج کردہ خرید قیمت کے مطابق۔">Based on purchase cost entered for each batch.</small></div>
+</section>
+<section id="settings" class="section">
+<h1 data-en="Settings & Backup" data-ur="ترتیبات اور بیک اپ">Settings & Backup</h1><p class="sub" data-en="Connect your private cloud backup when ready" data-ur="تیار ہونے پر اپنا نجی کلاؤڈ بیک اپ منسلک کریں">Connect your private cloud backup when ready</p>
+<div class="panel"><h2 data-en="Cloud backup" data-ur="کلاؤڈ بیک اپ">Cloud backup</h2><p class="sub" data-en="Firebase connection is optional until you configure your own project." data-ur="اپنا Firebase پروجیکٹ سیٹ اپ کرنے تک کنکشن اختیاری ہے۔">Firebase connection is optional until you configure your own project.</p>
+<div class="notice" id="cloudStatus">Cloud backup is not connected. Your data is currently saved on this device.</div>
+<div class="formgrid">
+<div class="field full"><label>Firebase API Key</label><input id="fbApi" placeholder="AIza..."></div>
+<div class="field full"><label>Firebase Auth Domain</label><input id="fbAuth" placeholder="your-project.firebaseapp.com"></div>
+<div class="field full"><label>Firebase Project ID</label><input id="fbProject" placeholder="your-project-id"></div>
+<div class="field full"><label>Firebase App ID</label><input id="fbApp" placeholder="1:...:web:..."></div>
+</div>
+<div class="actions"><button class="btn" onclick="connectCloud()" data-en="Connect cloud" data-ur="کلاؤڈ منسلک کریں">Connect cloud</button><button class="btn secondary" onclick="cloudBackup()" data-en="Back up now" data-ur="ابھی بیک اپ کریں">Back up now</button><button class="btn secondary" onclick="cloudRestore()" data-en="Restore backup" data-ur="بیک اپ بحال کریں">Restore backup</button></div>
+</div>
+<div class="panel" style="margin-top:12px"><h2 data-en="Local data backup" data-ur="مقامی ڈیٹا بیک اپ">Local data backup</h2><p class="sub" data-en="Download a copy of your store data or restore it later." data-ur="اپنے اسٹور ڈیٹا کی کاپی ڈاؤن لوڈ یا بحال کریں۔">Download a copy of your store data or restore it later.</p><div class="actions"><button class="btn secondary" onclick="downloadBackup()" data-en="Download backup" data-ur="بیک اپ ڈاؤن لوڈ کریں">Download backup</button><label class="btn secondary" style="display:inline-flex;align-items:center;cursor:pointer">Import backup<input type="file" id="importFile" accept="application/json" hidden></label></div></div>
+<div class="notice" data-en="Important: Do not enter patient names, prescriptions or other patient-identifying information in this personal inventory app." data-ur="اہم: اس ایپ میں مریضوں کے نام، نسخے یا مریض کی شناخت والی معلومات درج نہ کریں۔">Important: Do not enter patient names, prescriptions or other patient-identifying information in this personal inventory app.</div>
+</section>
+<section id="about" class="section">
+<h1 data-en="About MediStock" data-ur="میڈی اسٹاک کے بارے میں">About MediStock</h1>
+<div class="panel"><h2>MediStock</h2><p class="sub" data-en="Medical Store Stock & Sales Manager" data-ur="میڈیکل اسٹور اسٹاک اور سیلز مینیجر">Medical Store Stock & Sales Manager</p><hr><h3 data-en="Developer" data-ur="ڈیولپر">Developer</h3><p><b>M.Sajid Khan</b></p><p>Mobile: <a href="tel:03003525886">03003525886</a></p><small class="sub">MediStock • Personal medical store inventory</small></div>
+</section>
+<footer>MediStock • Personal medical store inventory</footer>
+</main>
+<div class="modalback" id="modal"><div class="modal"><div class="modalhead"><h2 id="modalTitle">Add medicine</h2><button class="btn secondary small" onclick="closeModal()">✕</button></div><div id="modalBody"></div></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const KEY='medistock-data-v1', CFG='medistock-firebase-v1';
+let db={medicines:[],sales:[]}, lang='en', fb=null, authUser=null, cloudReady=false;
+const $=id=>document.getElementById(id), money=n=>'Rs '+Number(n||0).toLocaleString('en-PK',{maximumFractionDigits:2});
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function load(){try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){};render()}
+function tr(en,ur){return lang==='ur'?ur:en}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
+function showTab(tab){document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===tab));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('langBtn').onclick=()=>{lang=lang==='en'?'ur':'en';document.documentElement.dir=lang==='ur'?'rtl':'ltr';document.documentElement.lang=lang;document.querySelectorAll('[data-en]').forEach(el=>el.textContent=el.dataset[lang]);$('langBtn').textContent=lang==='en'?'اردو':'English';$('tagline').textContent=tr('Medical Store Manager','میڈیکل اسٹور مینیجر');render()};
+function openModal(title,html){$('modalTitle').textContent=title;$('modalBody').innerHTML=html;$('modal').classList.add('show')}
+function closeModal(){$('modal').classList.remove('show')}
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
+function openMedicine(id=null){let m=db.medicines.find(x=>x.id===id)||{};openModal(id?tr('Edit medicine','دوا میں ترمیم'):tr('Add medicine','دوا شامل کریں'),`
+<form id="medForm"><div class="formgrid">
+<div class="field"><label>${tr('Medicine name *','دوا کا نام *')}</label><input name="name" required value="${esc(m.name||'')}"></div>
+<div class="field"><label>${tr('Company','کمپنی')}</label><input name="company" value="${esc(m.company||'')}"></div>
+<div class="field"><label>${tr('Batch number','بیچ نمبر')}</label><input name="batch" value="${esc(m.batch||'')}"></div>
+<div class="field"><label>${tr('Expiry date','ایکسپائری تاریخ')}</label><input name="expiry" type="date" value="${m.expiry||''}"></div>
+<div class="field"><label>${tr('Opening / current stock *','ابتدائی / موجودہ اسٹاک *')}</label><input name="qty" type="number" min="0" step="1" required value="${m.qty??0}"></div>
+<div class="field"><label>${tr('Reorder level','کم از کم اسٹاک')}</label><input name="reorder" type="number" min="0" value="${m.reorder??5}"></div>
+<div class="field"><label>${tr('Purchase price (Rs.)','خرید قیمت (روپے)')}</label><input name="cost" type="number" min="0" step=".01" value="${m.cost??0}"></div>
+<div class="field"><label>${tr('Sale price (Rs.)','فروخت قیمت (روپے)')}</label><input name="price" type="number" min="0" step=".01" value="${m.price??0}"></div>
+</div><div class="actions"><button class="btn" type="submit">${tr('Save medicine','دوا محفوظ کریں')}</button><button class="btn secondary" type="button" onclick="closeModal()">${tr('Cancel','منسوخ')}</button></div></form>`);
+$('medForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target), obj={id:id||crypto.randomUUID(),name:f.get('name').trim(),company:f.get('company').trim(),batch:f.get('batch').trim(),expiry:f.get('expiry'),qty:+f.get('qty'),reorder:+f.get('reorder'),cost:+f.get('cost'),price:+f.get('price')};if(id)db.medicines=db.medicines.map(x=>x.id===id?obj:x);else db.medicines.push(obj);save();closeModal();toast(tr('Medicine saved','دوا محفوظ ہوگئی'))}}
+function openSale(){
+if(!db.medicines.length){toast(tr('Add a medicine first','پہلے دوا شامل کریں'));showTab('stock');return}
+let cart=[];
+openModal(tr('New bill / Record sale','نیا بل / فروخت درج کریں'),`<div id="cartRows"></div><div class="actions"><button class="btn secondary" type="button" id="addCartLine">${tr('+ Add another product','+ ایک اور پروڈکٹ شامل کریں')}</button></div><div class="formgrid" style="margin-top:12px"><div class="field"><label>${tr('Discount (%)','ڈسکاؤنٹ (%)')}</label><input id="discountPct" type="number" min="0" max="100" step=".01" value="0"></div><div class="field"><label>${tr('Bill date','بل کی تاریخ')}</label><input id="billDate" type="date" value="${new Date().toISOString().slice(0,10)}"></div></div><div class="panel" style="margin-top:12px"><div class="row between"><span>${tr('Subtotal','سب ٹوٹل')}</span><b id="billSubtotal">Rs 0</b></div><div class="row between"><span>${tr('Discount amount','ڈسکاؤنٹ رقم')}</span><b id="billDiscount">Rs 0</b></div><div class="row between" style="font-size:18px;margin-top:8px"><strong>${tr('Grand total','کل بل')}</strong><strong id="billTotal">Rs 0</strong></div></div><div class="actions"><button class="btn" type="button" id="saveBill">${tr('Save bill & update stock','بل محفوظ کریں اور اسٹاک اپ ڈیٹ کریں')}</button></div>`);
+function addLine(){let m=db.medicines[0];cart.push({id:crypto.randomUUID(),mid:m.id,qty:1,price:m.price||0});renderCart()}
+function renderCart(){let options=db.medicines.map(m=>`<option value="${m.id}">${esc(m.name)}${m.company?' — '+esc(m.company):''}${m.batch?' / '+esc(m.batch):''} (${m.qty} ${tr('available','موجود')})</option>`).join('');$('cartRows').innerHTML=cart.map((l,i)=>{let m=db.medicines.find(x=>x.id===l.mid)||{};return `<div class="panel" style="margin:8px 0;padding:10px"><div class="row between"><b>${tr('Product','پروڈکٹ')} ${i+1}</b><button class="btn danger small" type="button" data-remove="${l.id}">×</button></div><div class="field"><label>${tr('Medicine / Company','دوا / کمپنی')}</label><select data-id="${l.id}" data-key="mid">${options}</select></div><small>${esc(m.company||'')}</small><div class="formgrid"><div class="field"><label>${tr('Quantity','تعداد')}</label><input data-id="${l.id}" data-key="qty" type="number" min="1" step="1" value="${l.qty}"></div><div class="field"><label>${tr('Unit price (Rs.)','فی قیمت (روپے)')}</label><input data-id="${l.id}" data-key="price" type="number" min="0" step=".01" value="${l.price}"></div></div><div class="row between"><small>${tr('Available stock','موجودہ اسٹاک')}: ${m.qty??0}</small><b>${money(l.qty*l.price)}</b></div></div>`}).join('');cart.forEach(l=>{let el=document.querySelector(`[data-id="${l.id}"][data-key="mid"]`);if(el)el.value=l.mid});document.querySelectorAll('[data-id]').forEach(el=>el.onchange=el.oninput=()=>{let l=cart.find(x=>x.id===el.dataset.id);if(!l)return;let k=el.dataset.key;l[k]=k==='mid'?el.value:Math.max(0,+el.value||0);if(k==='mid'){l.price=db.medicines.find(m=>m.id===l.mid)?.price||0;renderCart()}else totals()});document.querySelectorAll('[data-remove]').forEach(el=>el.onclick=()=>{cart=cart.filter(x=>x.id!==el.dataset.remove);if(!cart.length)addLine();else renderCart()});totals()}
+function totals(){let sub=cart.reduce((a,l)=>a+l.qty*l.price,0),pct=Math.min(100,Math.max(0,+$('discountPct').value||0)),disc=sub*pct/100;$('billSubtotal').textContent=money(sub);$('billDiscount').textContent=money(disc);$('billTotal').textContent=money(sub-disc)}
+$('addCartLine').onclick=addLine;$('discountPct').oninput=totals;
+$('saveBill').onclick=()=>{let pct=Math.min(100,Math.max(0,+$('discountPct').value||0)),date=$('billDate').value||new Date().toISOString().slice(0,10);for(let l of cart){let m=db.medicines.find(x=>x.id===l.mid);if(!m||!Number.isInteger(+l.qty)||l.qty<1){toast(tr('Check product quantities','پروڈکٹ کی تعداد چیک کریں'));return}if(l.qty>m.qty){toast(tr('Not enough stock for ','اس دوا کا اسٹاک کم ہے: ')+m.name);return}}let subtotal=cart.reduce((a,l)=>a+l.qty*l.price,0),discount=subtotal*pct/100,bill={id:crypto.randomUUID(),billId:'MS-'+Date.now().toString().slice(-8),date,items:cart.map(l=>{let m=db.medicines.find(x=>x.id===l.mid),line=l.qty*l.price;m.qty-=l.qty;return {mid:m.id,name:m.name,company:m.company||'',batch:m.batch||'',qty:l.qty,price:l.price,subtotal:line,discount:subtotal?discount*line/subtotal:0,total:subtotal?line-discount*line/subtotal:line}}),subtotal,discountPercent:pct,discount,total:subtotal-discount};db.sales.unshift(bill);save();closeModal();toast(tr('Bill saved and stock updated','بل محفوظ ہوگیا اور اسٹاک اپ ڈیٹ ہوگیا'));showBill(bill)};
+function showBill(b){let rows=b.items.map(i=>`<tr><td>${esc(i.name)}<br><small>${esc(i.company||'')}</small></td><td>${i.qty}</td><td>${money(i.price)}</td><td>${money(i.subtotal)}</td></tr>`).join('');openModal(tr('Bill receipt','بل کی رسید'),`<div id="printBill" style="color:#111;background:white;padding:12px"><div style="text-align:center"><h2 style="margin:0">MediStock</h2><small>Medical Store</small><p>${tr('Bill No.','بل نمبر')}: ${b.billId}<br>${tr('Date','تاریخ')}: ${b.date}</p></div><table style="min-width:0;width:100%;font-size:12px"><thead><tr><th>${tr('Product / Company','پروڈکٹ / کمپنی')}</th><th>${tr('Qty','تعداد')}</th><th>${tr('Price','قیمت')}</th><th>${tr('Amount','رقم')}</th></tr></thead><tbody>${rows}</tbody></table><hr><div class="row between"><span>${tr('Subtotal','سب ٹوٹل')}</span><b>${money(b.subtotal)}</b></div><div class="row between"><span>${tr('Discount','ڈسکاؤنٹ')} (${b.discountPercent}%)</span><b>${money(b.discount)}</b></div><div class="row between" style="font-size:18px;margin-top:8px"><b>${tr('Grand total','کل بل')}</b><b>${money(b.total)}</b></div><p style="text-align:center;margin-top:22px">${tr('Thank you!','شکریہ!')}</p></div><div class="actions"><button class="btn" onclick="if(window.AndroidPrint){AndroidPrint.printBill()}else{window.print()}">${tr('Print / Save PDF','پرنٹ / PDF محفوظ کریں')}</button><button class="btn secondary" onclick="closeModal()">${tr('Close','بند کریں')}</button></div>`)}
+addLine();
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function status(m){if(m.qty<=0)return ['OUT', 'out'];if(m.qty<=m.reorder)return ['LOW','low'];return ['OK','']}
+function render(){let today=new Date().toISOString().slice(0,10),month=today.slice(0,7),tod=db.sales.filter(s=>s.date===today).reduce((a,s)=>a+s.total,0),mon=db.sales.filter(s=>s.date?.startsWith(month)).reduce((a,s)=>a+s.total,0),low=db.medicines.filter(m=>m.qty<=m.reorder).length;
+$('mCount').textContent=db.medicines.length;$('units').textContent=db.medicines.reduce((a,m)=>a+m.qty,0);$('lowCount').textContent=low;$('todaySales').textContent=money(tod);$('salesToday').textContent=money(tod);$('salesMonth').textContent=money(mon);
+let alerts=[];db.medicines.forEach(m=>{if(m.qty<=m.reorder)alerts.push(`<div style="padding:7px 0">${esc(m.name)}: <b>${m.qty}</b> ${tr('units left','یونٹ باقی')} <span class="pill ${m.qty<=0?'out':'low'}">${m.qty<=0?tr('OUT OF STOCK','اسٹاک ختم'):tr('LOW STOCK','کم اسٹاک')}</span></div>`);if(m.expiry){let days=(new Date(m.expiry)-new Date(today))/(86400000);if(days<0)alerts.push(`<div style="padding:7px 0">${esc(m.name)}: <span class="pill exp">${tr('EXPIRED','ایکسپائر')}</span></div>`);else if(days<=60)alerts.push(`<div style="padding:7px 0">${esc(m.name)}: <span class="pill low">${tr('Expires soon','جلد ایکسپائر')} (${Math.ceil(days)} ${tr('days','دن')})</span></div>`)}});$('alerts').innerHTML=alerts.length?alerts.join(''):`<div class="empty">${tr('No stock or expiry alerts','اسٹاک یا ایکسپائری کا کوئی الرٹ نہیں')}</div>`;
+let q=($('stockSearch')?.value||'').toLowerCase(), list=db.medicines.filter(m=>(m.name+' '+m.company+' '+m.batch).toLowerCase().includes(q));$('stockCount').textContent=list.length+' '+tr('records','ریکارڈ');
+$('stockRows').innerHTML=list.map(m=>{let st=status(m);return `<tr><td><b>${esc(m.name)}</b><br><small>${esc(m.company)}</small></td><td>${esc(m.batch)}</td><td>${m.expiry||'—'}</td><td><b>${m.qty}</b></td><td>${m.reorder}</td><td><span class="pill ${st[1]}">${st[0]}</span></td><td><button class="btn secondary small" onclick="openMedicine('${m.id}')">Edit</button> <button class="btn danger small" onclick="deleteMed('${m.id}')">×</button></td></tr>`}).join('')||`<tr><td colspan="7" class="empty">${tr('No medicines added yet','ابھی کوئی دوا شامل نہیں کی گئی')}</td></tr>`;
+$('salesRows').innerHTML=db.sales.slice(0,100).map(s=>{let label=s.items?s.items.map(i=>esc(i.name)+(i.company?' ('+esc(i.company)+')':'')+' × '+i.qty).join('<br>'):esc(s.name),qty=s.items?s.items.reduce((a,i)=>a+i.qty,0):s.qty;return `<tr><td>${s.date}</td><td>${label}${s.discountPercent?'<br><small>'+s.discountPercent+'% discount</small>':''}</td><td>${qty}</td><td>—</td><td><b>${money(s.total)}</b></td><td><button class="btn danger small" onclick="deleteSale('${s.id}')">Undo</button></td></tr>`}).join('')||`<tr><td colspan="6" class="empty">${tr('No sales recorded','ابھی کوئی فروخت درج نہیں')}</td></tr>`;
+$('reportSummary').textContent=`${tr('Today','آج')}: ${money(tod)} • ${tr('This month','اس ماہ')}: ${money(mon)} • ${tr('All-time sales','کل فروخت')}: ${money(db.sales.reduce((a,s)=>a+s.total,0))}`;
+$('inventoryValue').textContent=money(db.medicines.reduce((a,m)=>a+m.qty*m.cost,0));
+}
+function deleteMed(id){if(!confirm(tr('Delete this medicine record?','کیا یہ دوا ریکارڈ حذف کرنا ہے؟')))return;db.medicines=db.medicines.filter(m=>m.id!==id);save()}
+function deleteSale(id){let s=db.sales.find(x=>x.id===id);if(!s||!confirm(tr('Undo this sale and return quantity to stock?','فروخت واپس کرکے مقدار اسٹاک میں شامل کریں؟')))return;if(s.items){s.items.forEach(i=>{let m=db.medicines.find(x=>x.id===i.mid);if(m)m.qty+=i.qty})}else{let m=db.medicines.find(x=>x.id===s.mid);if(m)m.qty+=s.qty}db.sales=db.sales.filter(x=>x.id!==id);save()}
+$('stockSearch').oninput=render;
+function downloadBackup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='medistock-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+$('importFile').onchange=async e=>{try{let d=JSON.parse(await e.target.files[0].text());if(!Array.isArray(d.medicines)||!Array.isArray(d.sales))throw 0;if(confirm(tr('Replace current data with this backup?','موجودہ ڈیٹا کو اس بیک اپ سے تبدیل کریں؟'))){db=d;save();toast(tr('Backup imported','بیک اپ بحال ہوگیا'))}}catch(x){toast(tr('Invalid backup file','غلط بیک اپ فائل'))}e.target.value=''};
+function exportCSV(){let rows=[['Date','Medicine','Batch','Quantity','Unit Price','Total'],...db.sales.map(s=>[s.date,s.name,s.batch,s.qty,s.price,s.total])];let csv=rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='medistock-sales.csv';a.click()}
+function getCfg(){return {apiKey:$('fbApi').value.trim(),authDomain:$('fbAuth').value.trim(),projectId:$('fbProject').value.trim(),appId:$('fbApp').value.trim()}}
+async function connectCloud(){let c=getCfg();if(!c.apiKey||!c.projectId||!c.appId){toast('Enter Firebase API key, Project ID and App ID');return}try{localStorage.setItem(CFG,JSON.stringify(c));if(!firebase.apps.length)firebase.initializeApp(c);fb=firebase.firestore();let auth=firebase.auth();let cred=auth.currentUser?{user:auth.currentUser}:await auth.signInAnonymously().then(x=>({user:x.user}));authUser=cred.user;cloudReady=true;$('cloudStatus').textContent='Connected to Firebase cloud backup (private anonymous account).';toast('Cloud connected');}catch(e){console.error(e);toast('Cloud connection failed: '+e.message)}}
+async function cloudBackup(){if(!cloudReady){await connectCloud();if(!cloudReady)return}try{await fb.collection('medistockUsers').doc(authUser.uid).set({data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});toast('Cloud backup completed')}catch(e){toast('Backup failed: '+e.message)}}
+async function cloudRestore(){if(!cloudReady){await connectCloud();if(!cloudReady)return}try{let d=await fb.collection('medistockUsers').doc(authUser.uid).get();if(!d.exists){toast('No cloud backup found');return}if(confirm('Replace this device data with cloud backup?')){db=d.data().data;save();toast('Cloud backup restored')}}catch(e){toast('Restore failed: '+e.message)}}
+(function init(){let c={};try{c=JSON.parse(localStorage.getItem(CFG)||'{}')}catch(e){}$('fbApi').value=c.apiKey||'';$('fbAuth').value=c.authDomain||'';$('fbProject').value=c.projectId||'';$('fbApp').value=c.appId||'';load();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});})();
+</script></body></html>
